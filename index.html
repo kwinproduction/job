@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>K-WIN Social Media Job Manager Pro</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        glass: 'rgba(255, 255, 255, 0.05)',
+                        glassDark: 'rgba(15, 23, 42, 0.6)',
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- SheetJS for Excel Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <!-- jsPDF for PDF Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .dark .glass-card {
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .glass-modal {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(20px);
+        }
+        .dark .glass-modal {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(20px);
+        }
+    </style>
+</head>
+<body class="bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-300">
+
+    <div class="flex h-screen overflow-hidden">
+        
+        <!-- Sidebar -->
+        <aside class="w-64 glass-card border-r hidden md:flex flex-col justify-between z-20">
+            <div>
+                <div class="p-6 flex items-center space-x-3 border-b border-slate-200 dark:border-slate-800">
+                    <div class="bg-gradient-to-tr from-indigo-500 to-rose-500 p-2.5 rounded-xl text-white shadow-lg">
+                        <i class="fa-solid fa-bolt text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-lg tracking-wide">K-WIN MANAGER</h1>
+                        <p class="text-xs text-slate-400">Social Media Suite</p>
+                    </div>
+                </div>
+                <nav class="p-4 space-y-2">
+                    <a href="#" onclick="switchTab('dashboard')" id="nav-dashboard" class="flex items-center space-x-3 px-4 py-3 rounded-xl bg-indigo-600 text-white font-medium transition shadow-md shadow-indigo-500/20">
+                        <i class="fa-solid fa-chart-pie w-5"></i><span>Dashboard</span>
+                    </a>
+                    <a href="#" onclick="switchTab('jobs')" id="nav-jobs" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800 transition">
+                        <i class="fa-solid fa-briefcase w-5"></i><span>Job Manager</span>
+                    </a>
+                    <a href="#" onclick="switchTab('workers')" id="nav-workers" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800 transition">
+                        <i class="fa-solid fa-users w-5"></i><span>Workers List</span>
+                    </a>
+                </nav>
+            </div>
+            
+            <div class="p-4 border-t border-slate-200 dark:border-slate-800">
+                <button onclick="toggleDarkMode()" class="w-full flex items-center justify-center space-x-2 px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 transition">
+                    <i id="theme-icon" class="fa-solid fa-moon"></i>
+                    <span class="text-sm font-medium">Dark / Light</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 flex flex-col overflow-y-auto">
+            
+            <!-- Top Navbar -->
+            <header class="glass-card sticky top-0 z-10 px-6 py-4 flex items-center justify-between border-b border-slate-200 dark:border-slate-800">
+                <div class="flex items-center space-x-4">
+                    <button class="md:hidden text-xl" onclick="toggleMobileMenu()"><i class="fa-solid fa-bars"></i></button>
+                    <h2 id="page-title" class="text-xl font-bold">Dashboard Overview</h2>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <button onclick="openJobModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-sm font-semibold shadow-lg shadow-indigo-600/30 flex items-center space-x-2 transition">
+                        <i class="fa-solid fa-plus"></i><span>New Job</span>
+                    </button>
+                    <button onclick="openWorkerModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-sm font-semibold shadow-lg shadow-emerald-600/30 flex items-center space-x-2 transition">
+                        <i class="fa-solid fa-user-plus"></i><span>Add Worker</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dynamic Views Container -->
+            <div class="p-6 space-y-6 max-w-7xl mx-auto w-full">
+                
+                <!-- 1. DASHBOARD TAB -->
+                <section id="tab-dashboard" class="space-y-6">
+                    <!-- Cards Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <div class="glass-card p-5 rounded-2xl border shadow-sm flex items-center justify-between">
+                            <div>
+                                <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Today's Jobs</p>
+                                <h3 id="stat-today-jobs" class="text-3xl font-bold mt-1">0</h3>
+                            </div>
+                            <div class="bg-indigo-500/10 text-indigo-500 p-3.5 rounded-xl"><i class="fa-solid fa-calendar-day text-xl"></i></div>
+                        </div>
+                        <div class="glass-card p-5 rounded-2xl border shadow-sm flex items-center justify-between">
+                            <div>
+                                <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Completed</p>
+                                <h3 id="stat-completed" class="text-3xl font-bold mt-1 text-emerald-500">0</h3>
+                            </div>
+                            <div class="bg-emerald-500/10 text-emerald-500 p-3.5 rounded-xl"><i class="fa-solid fa-circle-check text-xl"></i></div>
+                        </div>
+                        <div class="glass-card p-5 rounded-2xl border shadow-sm flex items-center justify-between">
+                            <div>
+                                <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Pending Tasks</p>
+                                <h3 id="stat-pending" class="text-3xl font-bold mt-1 text-amber-500">0</h3>
+                            </div>
+                            <div class="bg-amber-500/10 text-amber-500 p-3.5 rounded-xl"><i class="fa-solid fa-clock text-xl"></i></div>
+                        </div>
+                        <div class="glass-card p-5 rounded-2xl border shadow-sm flex items-center justify-between">
+                            <div>
+                                <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Total Workers</p>
+                                <h3 id="stat-workers" class="text-3xl font-bold mt-1 text-blue-500">0</h3>
+                            </div>
+                            <div class="bg-blue-500/10 text-blue-500 p-3.5 rounded-xl"><i class="fa-solid fa-users-line text-xl"></i></div>
+                        </div>
+                    </div>
+
+                    <!-- Progress & Actions Section -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="glass-card p-6 rounded-2xl border shadow-sm lg:col-span-2 flex flex-col justify-between">
+                            <div>
+                                <div class="flex justify-between items-center mb-4">
+                                    <h3 class="font-bold text-lg">Overall Performance Progress</h3>
+                                    <span id="progress-percent" class="text-sm font-bold text-indigo-500">0%</span>
+                                </div>
+                                <div class="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-3.5 overflow-hidden">
+                                    <div id="progress-bar-fill" class="bg-gradient-to-r from-indigo-500 to-emerald-500 h-3.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div class="mt-6 flex flex-wrap gap-3">
+                                <button onclick="exportToExcel()" class="bg-emerald-600/10 text-emerald-600 border border-emerald-600/20 px-4 py-2 rounded-xl text-xs font-semibold hover:bg-emerald-600 hover:text-white transition"><i class="fa-solid fa-file-excel mr-2"></i>Export Excel</button>
+                                <button onclick="exportToPDF()" class="bg-rose-600/10 text-rose-600 border border-rose-600/20 px-4 py-2 rounded-xl text-xs font-semibold hover:bg-rose-600 hover:text-white transition"><i class="fa-solid fa-file-pdf mr-2"></i>Export PDF</button>
+                                <button onclick="clearAllData()" class="bg-slate-500/10 text-slate-500 border border-slate-500/20 px-4 py-2 rounded-xl text-xs font-semibold hover:bg-slate-500 hover:text-white transition"><i class="fa-solid fa-trash-can mr-2"></i>Clear Data</button>
+                            </div>
+                        </div>
+
+                        <!-- Info Banner Card -->
+                        <div class="glass-card p-6 rounded-2xl border shadow-sm flex flex-col items-center justify-center text-center">
+                            <span class="text-xs uppercase tracking-wider text-emerald-500 font-semibold mb-1"><i class="fa-brands fa-whatsapp text-lg mr-1"></i> Direct Integration</span>
+                            <h4 class="font-bold text-sm mb-2">Multi-Platform Group Sender Ready</h4>
+                            <p class="text-xs text-slate-400">Click the WhatsApp icon on any task row to send directly to individual worker chat or broadcast to your WhatsApp group instantly!</p>
+                        </div>
+                    </div>
+
+                    <!-- Active Jobs Quick View -->
+                    <div class="glass-card rounded-2xl border shadow-sm overflow-hidden">
+                        <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center">
+                            <h3 class="font-bold text-lg">Active Jobs & Auto-Assign List</h3>
+                            <input type="text" id="search-job" onkeyup="renderDashboardJobs()" placeholder="Search jobs..." class="px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-sm focus:outline-none focus:border-indigo-500">
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-slate-200 dark:border-slate-800 text-xs uppercase text-slate-400 bg-slate-50 dark:bg-slate-900/50">
+                                        <th class="p-4">Platform / Job Name</th>
+                                        <th class="p-4">Date & Time / Gap</th>
+                                        <th class="p-4">Assigned Worker & Account</th>
+                                        <th class="p-4">Assigned Comment</th>
+                                        <th class="p-4">Status</th>
+                                        <th class="p-4 text-center">WhatsApp Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="jobs-table-body" class="text-sm divide-y divide-slate-200 dark:divide-slate-800">
+                                    <!-- Dynamic Rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. JOBS MANAGEMENT TAB -->
+                <section id="tab-jobs" class="hidden space-y-6">
+                    <div class="glass-card p-6 rounded-2xl border shadow-sm flex justify-between items-center">
+                        <div>
+                            <h3 class="font-bold text-xl">All Marketing Jobs</h3>
+                            <p class="text-xs text-slate-400">Manage all campaign links across Facebook, Instagram, TikTok, and YouTube.</p>
+                        </div>
+                        <button onclick="openJobModal()" class="bg-indigo-600 text-white px-4 py-2 rounded-xl text-sm font-semibold">Create New Job</button>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="jobs-grid-view">
+                        <!-- Dynamic Job Cards -->
+                    </div>
+                </section>
+
+                <!-- 3. WORKERS TAB -->
+                <section id="tab-workers" class="hidden space-y-6">
+                    <div class="glass-card p-6 rounded-2xl border shadow-sm flex flex-col sm:flex-row justify-between items-center gap-4">
+                        <div>
+                            <h3 class="font-bold text-xl">Workers Directory & Social Accounts</h3>
+                            <p class="text-xs text-slate-400">Manage workers along with their separate Facebook, Instagram, TikTok & YouTube accounts.</p>
+                        </div>
+                        <div class="flex items-center space-x-3 w-full sm:w-auto">
+                            <input type="text" id="search-worker" onkeyup="renderWorkers()" placeholder="Search workers..." class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-sm focus:outline-none focus:border-indigo-500 w-full sm:w-64">
+                            <button onclick="openWorkerModal()" class="bg-emerald-600 text-white px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap"><i class="fa-solid fa-plus mr-1"></i> Add</button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" id="workers-grid-view">
+                        <!-- Dynamic Workers Cards -->
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- CREATE JOB MODAL -->
+    <div id="job-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm hidden">
+        <div class="glass-modal p-6 rounded-2xl border shadow-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto space-y-4">
+            <div class="flex justify-between items-center border-b pb-3 border-slate-200 dark:border-slate-800">
+                <h3 class="font-bold text-lg"><i class="fa-solid fa-briefcase text-indigo-500 mr-2"></i> Create Comment Job</h3>
+                <button onclick="closeJobModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form id="job-form" onsubmit="saveJob(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Select Platform</label>
+                    <select id="job-platform" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-sm focus:outline-none">
+                        <option value="Facebook" class="dark:bg-slate-900">Facebook</option>
+                        <option value="Instagram" class="dark:bg-slate-900">Instagram</option>
+                        <option value="TikTok" class="dark:bg-slate-900">TikTok</option>
+                        <option value="YouTube" class="dark:bg-slate-900">YouTube</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Job Name / Title</label>
+                    <input type="text" id="job-name" required placeholder="e.g. Promo Post Comment Campaign" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-sm focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Post / Video Link (FB, Insta, TikTok, YouTube)</label>
+                    <input type="url" id="job-link" required placeholder="https://..." class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-sm focus:outline-none">
+                </div>
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Start Date</label>
+                        <input type="date" id="job-date" required class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-sm focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Start Time</label>
+                        <input type="time" id="job-start-time" required class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-sm focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Time Gap / Interval</label>
+                        <select id="job-time-gap" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-sm focus:outline-none">
+                            <option value="0 mins" class="dark:bg-slate-900">No Gap</option>
+                            <option value="5 mins" class="dark:bg-slate-900">5 Mins Gap</option>
+                            <option value="10 mins" class="dark:bg-slate-900">10 Mins Gap</option>
+                            <option value="15 mins" class="dark:bg-slate-900">15 Mins Gap</option>
+                            <option value="30 mins" class="dark:bg-slate-900">30 Mins Gap</option>
+                            <option value="1 hour" class="dark:bg-slate-900">1 Hour Gap</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Comments List (One comment per line, auto-randomized without duplicates)</label>
+                    <textarea id="job-comments" rows="4" required placeholder="Nice ❤️&#10;Excellent&#10;Super&#10;Great Work&#10;Amazing" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-sm focus:outline-none"></textarea>
+                </div>
+                <div class="flex justify-end space-x-3 pt-3">
+                    <button type="button" onclick="closeJobModal()" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-semibold">Cancel</button>
+                    <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2 rounded-xl text-sm font-semibold shadow-lg">Save & Auto Assign</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- CREATE WORKER MODAL -->
+    <div id="worker-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm hidden">
+        <div class="glass-modal p-6 rounded-2xl border shadow-2xl w-full max-w-md space-y-4">
+            <div class="flex justify-between items-center border-b pb-3 border-slate-200 dark:border-slate-800">
+                <h3 class="font-bold text-lg"><i class="fa-solid fa-user-plus text-emerald-500 mr-2"></i> Add New Worker</h3>
+                <button onclick="closeWorkerModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form id="worker-form" onsubmit="saveWorker(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Worker Real Name</label>
+                    <input type="text" id="worker-name" required placeholder="e.g. Kasun Perera" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-sm focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">WhatsApp Number (with country code)</label>
+                    <input type="text" id="worker-whatsapp" required placeholder="94771234567" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-sm focus:outline-none">
+                </div>
+                <div class="border-t pt-2 border-slate-200 dark:border-slate-800">
+                    <p class="text-xs font-bold text-indigo-500 uppercase mb-2">Social Media Account Usernames</p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="text" id="acc-fb" placeholder="Facebook Account" class="px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-xs focus:outline-none">
+                        <input type="text" id="acc-insta" placeholder="Instagram Account" class="px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-xs focus:outline-none">
+                        <input type="text" id="acc-tiktok" placeholder="TikTok Account" class="px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-xs focus:outline-none">
+                        <input type="text" id="acc-yt" placeholder="YouTube Account" class="px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-xs focus:outline-none">
+                    </div>
+                </div>
+                <div class="flex justify-end space-x-3 pt-3">
+                    <button type="button" onclick="closeWorkerModal()" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-semibold">Cancel</button>
+                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2 rounded-xl text-sm font-semibold shadow-lg">Save Worker</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- WHATSAPP PREVIEW MODAL -->
+    <div id="whatsapp-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm hidden">
+        <div class="glass-modal p-6 rounded-2xl border shadow-2xl w-full max-w-md space-y-4">
+            <div class="flex justify-between items-center border-b pb-3 border-slate-200 dark:border-slate-800">
+                <h3 class="font-bold text-lg text-emerald-500"><i class="fa-brands fa-whatsapp mr-2"></i> WhatsApp Message Preview</h3>
+                <button onclick="closeWhatsAppModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Select Send Destination</label>
+                <div class="flex gap-2 mb-3">
+                    <button type="button" id="send-type-personal" onclick="setSendType('personal')" class="flex-1 py-2 rounded-xl border text-xs font-bold bg-emerald-600 text-white border-emerald-600 transition">Personal Chat</button>
+                    <button type="button" id="send-type-group" onclick="setSendType('group')" class="flex-1 py-2 rounded-xl border text-xs font-bold border-slate-300 dark:border-slate-700 transition">WhatsApp Group</button>
+                </div>
+            </div>
+            <div>
+                <textarea id="whatsapp-preview-text" rows="11" class="w-full p-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-mono focus:outline-none"></textarea>
+            </div>
+            <div class="flex justify-end space-x-3 pt-2">
+                <button type="button" onclick="closeWhatsAppModal()" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-semibold">Cancel</button>
+                <button type="button" onclick="triggerSendWhatsApp()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2 rounded-xl text-sm font-semibold shadow-lg flex items-center space-x-2">
+                    <i class="fa-brands fa-whatsapp"></i><span>Open & Send WhatsApp</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // Data Store Initialization with separated platform accounts
+        let workers = JSON.parse(localStorage.getItem('kwin_workers')) || [
+            { id: 1, name: 'Kasun', whatsapp: '94771234567', accounts: { fb: 'Kasun FB', insta: 'kasun_ig', tiktok: 'kasuntk', yt: 'KasunYT' } },
+            { id: 2, name: 'Nimal', whatsapp: '94772345678', accounts: { fb: 'Nimal FB', insta: 'nimal_ig', tiktok: '', yt: '' } },
+            { id: 3, name: 'Supun', whatsapp: '94773456789', accounts: { fb: 'Supun FB', insta: '', tiktok: 'supuntk', yt: '' } },
+            { id: 4, name: 'Amila', whatsapp: '94774567890', accounts: { fb: '', insta: 'amila_ig', tiktok: '', yt: 'AmilaOfficial' } }
+        ];
+
+        let jobs = JSON.parse(localStorage.getItem('kwin_jobs')) || [
+            {
+                id: 1,
+                platform: 'Facebook',
+                name: 'Brand Promo Video Launch',
+                link: 'https://facebook.com/share/p/12345',
+                date: '2026-07-31',
+                time: '20:30',
+                gap: '10 mins',
+                assignments: [
+                    { workerId: 1, workerName: 'Kasun', whatsapp: '94771234567', accountUsed: 'Kasun FB', comment: 'Nice ❤️', status: 'Completed' },
+                    { workerId: 2, workerName: 'Nimal', whatsapp: '94772345678', accountUsed: 'Nimal FB', comment: 'Excellent', status: 'Pending' },
+                    { workerId: 3, workerName: 'Supun', whatsapp: '94773456789', accountUsed: 'Supun FB', comment: 'Super', status: 'Pending' }
+                ]
+            }
+        ];
+
+        let activeWhatsAppPayload = null;
+        let currentSendMode = 'personal'; // 'personal' or 'group'
+
+        window.onload = function() {
+            renderDashboard();
+            renderWorkers();
+            renderDashboardJobs();
+            setupDefaultDate();
+        };
+
+        function setupDefaultDate() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('job-date').value = today;
+            document.getElementById('job-start-time').value = "20:30";
+        }
+
+        function persistData() {
+            localStorage.setItem('kwin_workers', JSON.stringify(workers));
+            localStorage.setItem('kwin_jobs', JSON.stringify(jobs));
+            renderDashboard();
+            renderWorkers();
+            renderDashboardJobs();
+        }
+
+        function switchTab(tabId) {
+            ['dashboard', 'jobs', 'workers'].forEach(id => {
+                document.getElementById(`tab-${id}`).classList.add('hidden');
+                document.getElementById(`nav-${id}`).classList.remove('bg-indigo-600', 'text-white', 'shadow-md', 'shadow-indigo-500/20');
+                document.getElementById(`nav-${id}`).classList.add('text-slate-600', 'dark:text-slate-400');
+            });
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+            document.getElementById(`nav-${tabId}`).classList.add('bg-indigo-600', 'text-white', 'shadow-md', 'shadow-indigo-500/20');
+            document.getElementById(`nav-${tabId}`).classList.remove('text-slate-600', 'dark:text-slate-400');
+            
+            const titles = { dashboard: 'Dashboard Overview', jobs: 'Job Management', workers: 'Worker Directory' };
+            document.getElementById('page-title').innerText = titles[tabId];
+        }
+
+        function toggleDarkMode() {
+            const html = document.documentElement;
+            html.classList.toggle('dark');
+            const isDark = html.classList.contains('dark');
+            document.getElementById('theme-icon').className = isDark ? 'fa-solid fa-moon' : 'fa-solid fa-sun';
+        }
+
+        function toggleMobileMenu() {
+            const sidebar = document.querySelector('aside');
+            sidebar.classList.toggle('hidden');
+            sidebar.classList.toggle('absolute');
+            sidebar.classList.toggle('inset-y-0');
+            sidebar.classList.toggle('left-0');
+        }
+
+        function renderDashboard() {
+            const totalJobs = jobs.length;
+            let totalTasks = 0;
+            let completedTasks = 0;
+
+            jobs.forEach(job => {
+                job.assignments.forEach(assign => {
+                    totalTasks++;
+                    if (assign.status === 'Completed') completedTasks++;
+                });
+            });
+
+            const pendingTasks = totalTasks - completedTasks;
+            const percent = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+
+            document.getElementById('stat-today-jobs').innerText = totalJobs;
+            document.getElementById('stat-completed').innerText = completedTasks;
+            document.getElementById('stat-pending').innerText = pendingTasks;
+            document.getElementById('stat-workers').innerText = workers.length;
+
+            document.getElementById('progress-percent').innerText = percent + '%';
+            document.getElementById('progress-bar-fill').style.width = percent + '%';
+        }
+
+        function renderDashboardJobs() {
+            const tbody = document.getElementById('jobs-table-body');
+            const searchTerm = document.getElementById('search-job') ? document.getElementById('search-job').value.toLowerCase() : '';
+            tbody.innerHTML = '';
+
+            const filteredJobs = jobs.filter(j => j.name.toLowerCase().includes(searchTerm) || j.platform.toLowerCase().includes(searchTerm));
+
+            if (filteredJobs.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400">No jobs found. Create your first campaign!</td></tr>`;
+                return;
+            }
+
+            filteredJobs.forEach(job => {
+                job.assignments.forEach((assign, index) => {
+                    const tr = document.createElement('tr');
+                    tr.className = 'hover:bg-slate-50/50 dark:hover:bg-slate-900/20 transition';
+                    
+                    let platformBadgeColor = 'bg-blue-500/10 text-blue-500';
+                    if (job.platform === 'Instagram') platformBadgeColor = 'bg-pink-500/10 text-pink-500';
+                    if (job.platform === 'TikTok') platformBadgeColor = 'bg-slate-500/10 text-slate-700 dark:text-slate-300';
+                    if (job.platform === 'YouTube') platformBadgeColor = 'bg-rose-500/10 text-rose-500';
+
+                    tr.innerHTML = `
+                        <td class="p-4">
+                            <div class="flex items-center space-x-2">
+                                <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${platformBadgeColor}">${job.platform}</span>
+                                <span class="font-semibold">${job.name}</span>
+                            </div>
+                        </td>
+                        <td class="p-4 text-xs">
+                            <div class="font-medium">${job.date} | ${job.time}</div>
+                            <div class="text-indigo-500 font-semibold">Gap: ${job.gap}</div>
+                        </td>
+                        <td class="p-4">
+                            <div class="font-bold text-indigo-600 dark:text-indigo-400">${assign.workerName}</div>
+                            <div class="text-xs text-slate-400">Acc: <span class="font-mono text-slate-500 dark:text-slate-300">${assign.accountUsed || 'General'}</span></div>
+                        </td>
+                        <td class="p-4">
+                            <div class="text-xs font-medium text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-900 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 inline-block">"${assign.comment}"</div>
+                        </td>
+                        <td class="p-4">
+                            <select onchange="updateAssignmentStatus(${job.id}, ${index}, this.value)" class="px-2.5 py-1 rounded-xl text-xs font-bold border ${assign.status === 'Completed' ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' : 'bg-amber-500/10 text-amber-500 border-amber-500/20'} focus:outline-none">
+                                <option value="Pending" ${assign.status === 'Pending' ? 'selected' : ''} class="dark:bg-slate-900">Pending</option>
+                                <option value="Completed" ${assign.status === 'Completed' ? 'selected' : ''} class="dark:bg-slate-900">Completed</option>
+                            </select>
+                        </td>
+                        <td class="p-4 text-center">
+                            <button onclick='openWhatsAppPreview(${JSON.stringify(job)}, ${JSON.stringify(assign)})' class="bg-emerald-600/10 text-emerald-600 hover:bg-emerald-600 hover:text-white px-3 py-2 rounded-xl text-xs font-semibold transition border border-emerald-600/20 flex items-center justify-center space-x-1 mx-auto" title="Send WhatsApp">
+                                <i class="fa-brands fa-whatsapp text-base"></i><span>Send</span>
+                            </button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            });
+            renderJobsGrid();
+        }
+
+        function renderJobsGrid() {
+            const grid = document.getElementById('jobs-grid-view');
+            if (!grid) return;
+            grid.innerHTML = '';
+
+            jobs.forEach(job => {
+                const card = document.createElement('div');
+                card.className = 'glass-card p-5 rounded-2xl border shadow-sm space-y-3 flex flex-col justify-between';
+                
+                let workersListHtml = job.assignments.map(a => `<div class="text-xs flex justify-between py-1 border-b border-slate-200/50 dark:border-slate-800/50"><span><strong class="text-indigo-500">${a.workerName}</strong> (${a.accountUsed}): "${a.comment}"</span><span class="${a.status === 'Completed' ? 'text-emerald-500' : 'text-amber-500'} font-bold">${a.status}</span></div>`).join('');
+
+                card.innerHTML = `
+                    <div>
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="px-2 py-0.5 rounded text-xs font-bold bg-indigo-500/10 text-indigo-500">${job.platform}</span>
+                            <button onclick="deleteJob(${job.id})" class="text-rose-500 hover:text-rose-700 text-xs"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                        <h4 class="font-bold text-base mb-1">${job.name}</h4>
+                        <a href="${job.link}" target="_blank" class="text-xs text-blue-500 hover:underline truncate block mb-3"><i class="fa-solid fa-link mr-1"></i>${job.link}</a>
+                        <div class="text-xs text-slate-400 mb-3"><i class="fa-solid fa-clock mr-1"></i> ${job.date} at ${job.time} (Gap: ${job.gap})</div>
+                        <div class="space-y-1 bg-slate-50 dark:bg-slate-900/40 p-3 rounded-xl max-h-40 overflow-y-auto">
+                            <p class="text-xs font-bold uppercase text-slate-400 mb-1">Assignments (${job.assignments.length})</p>
+                            ${workersListHtml}
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function renderWorkers() {
+            const grid = document.getElementById('workers-grid-view');
+            const searchTerm = document.getElementById('search-worker') ? document.getElementById('search-worker').value.toLowerCase() : '';
+            grid.innerHTML = '';
+
+            const filteredWorkers = workers.filter(w => w.name.toLowerCase().includes(searchTerm) || w.whatsapp.includes(searchTerm));
+
+            if (filteredWorkers.length === 0) {
+                grid.innerHTML = `<div class="col-span-3 text-center text-slate-400 py-6">No workers found.</div>`;
+                return;
+            }
+
+            filteredWorkers.forEach(w => {
+                const card = document.createElement('div');
+                card.className = 'glass-card p-5 rounded-2xl border shadow-sm space-y-3';
+                
+                let accountsTags = '';
+                if(w.accounts) {
+                    if(w.accounts.fb) accountsTags += `<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-500/10 text-blue-500">FB: ${w.accounts.fb}</span>`;
+                    if(w.accounts.insta) accountsTags += `<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-pink-500/10 text-pink-500">Insta: ${w.accounts.insta}</span>`;
+                    if(w.accounts.tiktok) accountsTags += `<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-500/10 text-slate-400">TikTok: ${w.accounts.tiktok}</span>`;
+                    if(w.accounts.yt) accountsTags += `<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-rose-500/10 text-rose-500">YT: ${w.accounts.yt}</span>`;
+                }
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-3">
+                            <div class="bg-gradient-to-tr from-emerald-500 to-teal-500 p-3 rounded-xl text-white font-bold shadow-md">
+                                ${w.name.charAt(0)}
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-base">${w.name}</h4>
+                                <p class="text-xs text-emerald-500 font-semibold mt-0.5"><i class="fa-brands fa-whatsapp mr-1"></i>+${w.whatsapp}</p>
+                            </div>
+                        </div>
+                        <button onclick="deleteWorker(${w.id})" class="text-rose-500 hover:text-rose-700 p-2"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-200 dark:border-slate-800">
+                        ${accountsTags || '<span class="text-xs text-slate-400 italic">No social accounts added</span>'}
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function openJobModal() { document.getElementById('job-modal').classList.remove('hidden'); }
+        function closeJobModal() { document.getElementById('job-modal').classList.add('hidden'); }
+        function openWorkerModal() { document.getElementById('worker-modal').classList.remove('hidden'); }
+        function closeWorkerModal() { document.getElementById('worker-modal').classList.add('hidden'); }
+        function closeWhatsAppModal() { document.getElementById('whatsapp-modal').classList.add('hidden'); }
+
+        function saveJob(e) {
+            e.preventDefault();
+            if (workers.length === 0) {
+                alert('Please add at least one worker before creating a job!');
+                return;
+            }
+
+            const platform = document.getElementById('job-platform').value;
+            const name = document.getElementById('job-name').value;
+            const link = document.getElementById('job-link').value;
+            const date = document.getElementById('job-date').value;
+            const time = document.getElementById('job-start-time').value;
+            const gap = document.getElementById('job-time-gap').value;
+            const commentsRaw = document.getElementById('job-comments').value;
+
+            let commentsArr = commentsRaw.split('\n').map(c => c.trim()).filter(c => c.length > 0);
+            if (commentsArr.length === 0) {
+                alert('Please provide at least one comment!');
+                return;
+            }
+
+            // Shuffle comments randomly to prevent duplicates
+            commentsArr.sort(() => Math.random() - 0.5);
+
+            let assignments = [];
+            for (let i = 0; i < commentsArr.length; i++) {
+                const worker = workers[i % workers.length];
+                
+                // Pick appropriate account based on job platform
+                let accountUsed = worker.name + ' Account';
+                if(worker.accounts) {
+                    if(platform === 'Facebook' && worker.accounts.fb) accountUsed = worker.accounts.fb;
+                    else if(platform === 'Instagram' && worker.accounts.insta) accountUsed = worker.accounts.insta;
+                    else if(platform === 'TikTok' && worker.accounts.tiktok) accountUsed = worker.accounts.tiktok;
+                    else if(platform === 'YouTube' && worker.accounts.yt) accountUsed = worker.accounts.yt;
+                }
+
+                assignments.push({
+                    workerId: worker.id,
+                    workerName: worker.name,
+                    whatsapp: worker.whatsapp,
+                    accountUsed: accountUsed,
+                    comment: commentsArr[i],
+                    status: 'Pending'
+                });
+            }
+
+            const newJob = {
+                id: Date.now(),
+                platform,
+                name,
+                link,
+                date,
+                time,
+                gap,
+                assignments
+            };
+
+            jobs.unshift(newJob);
+            persistData();
+            closeJobModal();
+            document.getElementById('job-form').reset();
+            setupDefaultDate();
+        }
+
+        function saveWorker(e) {
+            e.preventDefault();
+            const name = document.getElementById('worker-name').value;
+            const whatsapp = document.getElementById('worker-whatsapp').value;
+            const fb = document.getElementById('acc-fb').value;
+            const insta = document.getElementById('acc-insta').value;
+            const tiktok = document.getElementById('acc-tiktok').value;
+            const yt = document.getElementById('acc-yt').value;
+
+            const newWorker = {
+                id: Date.now(),
+                name,
+                whatsapp,
+                accounts: { fb, insta, tiktok, yt }
+            };
+
+            workers.push(newWorker);
+            persistData();
+            closeWorkerModal();
+            document.getElementById('worker-form').reset();
+        }
+
+        function deleteJob(id) {
+            if (confirm('Are you sure you want to delete this job?')) {
+                jobs = jobs.filter(j => j.id !== id);
+                persistData();
+            }
+        }
+
+        function deleteWorker(id) {
+            if (confirm('Are you sure you want to delete this worker?')) {
+                workers = workers.filter(w => w.id !== id);
+                persistData();
+            }
+        }
+
+        function updateAssignmentStatus(jobId, assignIndex, status) {
+            const job = jobs.find(j => j.id === jobId);
+            if (job) {
+                job.assignments[assignIndex].status = status;
+                persistData();
+            }
+        }
+
+        function setSendType(type) {
+            currentSendMode = type;
+            if (type === 'personal') {
+                document.getElementById('send-type-personal').className = "flex-1 py-2 rounded-xl border text-xs font-bold bg-emerald-600 text-white border-emerald-600 transition";
+                document.getElementById('send-type-group').className = "flex-1 py-2 rounded-xl border text-xs font-bold border-slate-300 dark:border-slate-700 transition";
+            } else {
+                document.getElementById('send-type-group').className = "flex-1 py-2 rounded-xl border text-xs font-bold bg-emerald-600 text-white border-emerald-600 transition";
+                document.getElementById('send-type-personal').className = "flex-1 py-2 rounded-xl border text-xs font-bold border-slate-300 dark:border-slate-700 transition";
+            }
+        }
+
+        function openWhatsAppPreview(job, assign) {
+            activeWhatsAppPayload = { job, assign };
+            const message = `━━━━━━━━━━━━━━━━━━
+📢 NEW ${job.platform.toUpperCase()} JOB
+
+👤 Name :
+${assign.workerName}
+
+📱 Account :
+${assign.accountUsed}
+
+📅 Date :
+${job.date}
+
+⏰ Time :
+${job.time} (Gap: ${job.gap})
+
+💬 Comment :
+${assign.comment}
+
+🔗 Link :
+${job.link}
+━━━━━━━━━━━━━━━━━━
+K-WIN SOCIAL MEDIA
+━━━━━━━━━━━━━━━━━━`;
+
+            document.getElementById('whatsapp-preview-text').value = message;
+            document.getElementById('whatsapp-modal').classList.remove('hidden');
+        }
+
+        function triggerSendWhatsApp() {
+            if (!activeWhatsAppPayload) return;
+            const { job, assign } = activeWhatsAppPayload;
+            const messageText = document.getElementById('whatsapp-preview-text').value;
+            const encodedMessage = encodeURIComponent(messageText);
+
+            let whatsappUrl = '';
+            if (currentSendMode === 'personal') {
+                // Direct to Worker's WhatsApp number
+                whatsappUrl = `https://wa.me/${assign.whatsapp}?text=${encodedMessage}`;
+            } else {
+                // Direct send text template for WhatsApp group broadcast
+                whatsappUrl = `https://wa.me/?text=${encodedMessage}`;
+            }
+
+            window.open(whatsappUrl, '_blank');
+            closeWhatsAppModal();
+        }
+
+        function exportToExcel() {
+            let dataExport = [];
+            jobs.forEach(job => {
+                job.assignments.forEach(a => {
+                    dataExport.push({
+                        Platform: job.platform,
+                        JobName: job.name,
+                        Date: job.date,
+                        Time: job.time,
+                        TimeGap: job.gap,
+                        Worker: a.workerName,
+                        Account: a.accountUsed,
+                        Comment: a.comment,
+                        Status: a.status,
+                        Link: job.link
+                    });
+                });
+            });
+
+            const worksheet = XLSX.utils.json_to_sheet(dataExport);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "Jobs Report");
+            XLSX.writeFile(workbook, "Social_Media_Jobs_Report.xlsx");
+        }
+
+        function exportToPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            doc.text("K-WIN Social Media Job Manager - Report", 14, 20);
+            
+            let y = 30;
+            jobs.forEach((job, i) => {
+                doc.text(`${i+1}. [${job.platform}] ${job.name} (${job.date} - ${job.time})`, 14, y);
+                y += 10;
+                job.assignments.forEach(a => {
+                    doc.text(`   - ${a.workerName} (${a.accountUsed}): "${a.comment}" [${a.status}]`, 14, y);
+                    y += 7;
+                    if (y > 280) { doc.addPage(); y = 20; }
+                });
+                y += 5;
+            });
+            doc.save("Social_Media_Jobs_Report.pdf");
+        }
+
+        function clearAllData() {
+            if (confirm('Are you sure you want to clear all jobs data?')) {
+                localStorage.removeItem('kwin_jobs');
+                jobs = [];
+                persistData();
+            }
+        }
+    </script>
+</body>
+</html>
