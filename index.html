@@ -73,7 +73,7 @@
                         <i class="fa-solid fa-briefcase w-5"></i><span>Job Manager</span>
                     </a>
                     <a href="#" onclick="switchTab('workers')" id="nav-workers" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800 transition">
-                        <i class="fa-solid fa-users w-5"></i><span>Workers List</span>
+                        <i class="fa-solid fa-users w-5"></i><span>Workers & Accounts</span>
                     </a>
                 </nav>
             </div>
@@ -163,16 +163,16 @@
 
                         <!-- Info Banner Card -->
                         <div class="glass-card p-6 rounded-2xl border shadow-sm flex flex-col items-center justify-center text-center">
-                            <span class="text-xs uppercase tracking-wider text-emerald-500 font-semibold mb-1"><i class="fa-brands fa-whatsapp text-lg mr-1"></i> Direct Integration</span>
-                            <h4 class="font-bold text-sm mb-2">Multi-Platform Group Sender Ready</h4>
-                            <p class="text-xs text-slate-400">Click the WhatsApp icon on any task row to send directly to individual worker chat or broadcast to your WhatsApp group instantly!</p>
+                            <span class="text-xs uppercase tracking-wider text-emerald-500 font-semibold mb-1"><i class="fa-brands fa-whatsapp text-lg mr-1"></i> Smart Time-Gap Engine</span>
+                            <h4 class="font-bold text-sm mb-2">Automated Scheduled Queues</h4>
+                            <p class="text-xs text-slate-400">Tasks are automatically distributed among selected accounts with calculated time intervals (e.g., 30m, 1h, 1.5h, 2h).</p>
                         </div>
                     </div>
 
                     <!-- Active Jobs Quick View -->
                     <div class="glass-card rounded-2xl border shadow-sm overflow-hidden">
                         <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center">
-                            <h3 class="font-bold text-lg">Active Jobs & Auto-Assign List</h3>
+                            <h3 class="font-bold text-lg">Active Jobs & Scheduled Queue</h3>
                             <input type="text" id="search-job" onkeyup="renderDashboardJobs()" placeholder="Search jobs..." class="px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-sm focus:outline-none focus:border-indigo-500">
                         </div>
                         <div class="overflow-x-auto">
@@ -180,9 +180,9 @@
                                 <thead>
                                     <tr class="border-b border-slate-200 dark:border-slate-800 text-xs uppercase text-slate-400 bg-slate-50 dark:bg-slate-900/50">
                                         <th class="p-4">Platform / Job Name</th>
-                                        <th class="p-4">Date & Time / Gap</th>
-                                        <th class="p-4">Assigned Worker & Account</th>
-                                        <th class="p-4">Assigned Comment</th>
+                                        <th class="p-4">Scheduled Time</th>
+                                        <th class="p-4">Worker & Account Used</th>
+                                        <th class="p-4">Assigned Action (Comment / React)</th>
                                         <th class="p-4">Status</th>
                                         <th class="p-4 text-center">WhatsApp Action</th>
                                     </tr>
@@ -213,12 +213,12 @@
                 <section id="tab-workers" class="hidden space-y-6">
                     <div class="glass-card p-6 rounded-2xl border shadow-sm flex flex-col sm:flex-row justify-between items-center gap-4">
                         <div>
-                            <h3 class="font-bold text-xl">Workers Directory & Social Accounts</h3>
-                            <p class="text-xs text-slate-400">Manage workers along with their separate Facebook, Instagram, TikTok & YouTube accounts.</p>
+                            <h3 class="font-bold text-xl">Workers Directory & 20+ Accounts Management</h3>
+                            <p class="text-xs text-slate-400">Add workers and list their multiple social media accounts separated by comma or new lines.</p>
                         </div>
                         <div class="flex items-center space-x-3 w-full sm:w-auto">
                             <input type="text" id="search-worker" onkeyup="renderWorkers()" placeholder="Search workers..." class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-sm focus:outline-none focus:border-indigo-500 w-full sm:w-64">
-                            <button onclick="openWorkerModal()" class="bg-emerald-600 text-white px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap"><i class="fa-solid fa-plus mr-1"></i> Add</button>
+                            <button onclick="openWorkerModal()" class="bg-emerald-600 text-white px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap"><i class="fa-solid fa-plus mr-1"></i> Add Worker</button>
                         </div>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" id="workers-grid-view">
@@ -234,7 +234,7 @@
     <div id="job-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm hidden">
         <div class="glass-modal p-6 rounded-2xl border shadow-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto space-y-4">
             <div class="flex justify-between items-center border-b pb-3 border-slate-200 dark:border-slate-800">
-                <h3 class="font-bold text-lg"><i class="fa-solid fa-briefcase text-indigo-500 mr-2"></i> Create Comment Job</h3>
+                <h3 class="font-bold text-lg"><i class="fa-solid fa-briefcase text-indigo-500 mr-2"></i> Create Comment & React Job</h3>
                 <button onclick="closeJobModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
             <form id="job-form" onsubmit="saveJob(event)" class="space-y-4">
@@ -248,11 +248,11 @@
                     </select>
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Job Name / Title</label>
-                    <input type="text" id="job-name" required placeholder="e.g. Promo Post Comment Campaign" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-sm focus:outline-none">
+                    <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Job Name / Campaign Title</label>
+                    <input type="text" id="job-name" required placeholder="e.g. Promo Post Engagement Campaign" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-sm focus:outline-none">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Post / Video Link (FB, Insta, TikTok, YouTube)</label>
+                    <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Post / Video Link</label>
                     <input type="url" id="job-link" required placeholder="https://..." class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-sm focus:outline-none">
                 </div>
                 <div class="grid grid-cols-3 gap-3">
@@ -267,35 +267,35 @@
                     <div>
                         <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Time Gap / Interval</label>
                         <select id="job-time-gap" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-sm focus:outline-none">
-                            <option value="0 mins" class="dark:bg-slate-900">No Gap</option>
-                            <option value="5 mins" class="dark:bg-slate-900">5 Mins Gap</option>
-                            <option value="10 mins" class="dark:bg-slate-900">10 Mins Gap</option>
-                            <option value="15 mins" class="dark:bg-slate-900">15 Mins Gap</option>
-                            <option value="30 mins" class="dark:bg-slate-900">30 Mins Gap</option>
-                            <option value="1 hour" class="dark:bg-slate-900">1 Hour Gap</option>
+                            <option value="5" class="dark:bg-slate-900">5 Mins Gap</option>
+                            <option value="15" class="dark:bg-slate-900">15 Mins Gap</option>
+                            <option value="30" class="dark:bg-slate-900">30 Mins Gap</option>
+                            <option value="60" class="dark:bg-slate-900">1 Hour Gap</option>
+                            <option value="90" class="dark:bg-slate-900">1.5 Hours Gap</option>
+                            <option value="120" class="dark:bg-slate-900">2 Hours Gap</option>
                         </select>
                     </div>
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Comments List (One comment per line, auto-randomized without duplicates)</label>
-                    <textarea id="job-comments" rows="4" required placeholder="Nice ❤️&#10;Excellent&#10;Super&#10;Great Work&#10;Amazing" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-sm focus:outline-none"></textarea>
+                    <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Comments & Reacts List (One item per line)</label>
+                    <textarea id="job-comments" rows="4" required placeholder="Nice ❤️&#10;Like + Excellent&#10;Super ❤️&#10;Great Work 🔥" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-sm focus:outline-none"></textarea>
                 </div>
                 <div class="flex justify-end space-x-3 pt-3">
                     <button type="button" onclick="closeJobModal()" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-semibold">Cancel</button>
-                    <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2 rounded-xl text-sm font-semibold shadow-lg">Save & Auto Assign</button>
+                    <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2 rounded-xl text-sm font-semibold shadow-lg">Save & Auto Assign Schedule</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- CREATE WORKER MODAL -->
+    <!-- CREATE WORKER MODAL (Supports 20+ Accounts) -->
     <div id="worker-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm hidden">
-        <div class="glass-modal p-6 rounded-2xl border shadow-2xl w-full max-w-md space-y-4">
+        <div class="glass-modal p-6 rounded-2xl border shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto space-y-4">
             <div class="flex justify-between items-center border-b pb-3 border-slate-200 dark:border-slate-800">
-                <h3 class="font-bold text-lg"><i class="fa-solid fa-user-plus text-emerald-500 mr-2"></i> Add New Worker</h3>
+                <h3 class="font-bold text-lg"><i class="fa-solid fa-user-plus text-emerald-500 mr-2"></i> Add Worker with Multiple Accounts</h3>
                 <button onclick="closeWorkerModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
-            <form id="worker-form" onsubmit="saveWorker(event)" class="space-y-3">
+            <form id="worker-form" onsubmit="saveWorker(event)" class="space-y-4">
                 <div>
                     <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Worker Real Name</label>
                     <input type="text" id="worker-name" required placeholder="e.g. Kasun Perera" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-sm focus:outline-none">
@@ -304,18 +304,14 @@
                     <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">WhatsApp Number (with country code)</label>
                     <input type="text" id="worker-whatsapp" required placeholder="94771234567" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-sm focus:outline-none">
                 </div>
-                <div class="border-t pt-2 border-slate-200 dark:border-slate-800">
-                    <p class="text-xs font-bold text-indigo-500 uppercase mb-2">Social Media Account Usernames</p>
-                    <div class="grid grid-cols-2 gap-2">
-                        <input type="text" id="acc-fb" placeholder="Facebook Account" class="px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-xs focus:outline-none">
-                        <input type="text" id="acc-insta" placeholder="Instagram Account" class="px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-xs focus:outline-none">
-                        <input type="text" id="acc-tiktok" placeholder="TikTok Account" class="px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-xs focus:outline-none">
-                        <input type="text" id="acc-yt" placeholder="YouTube Account" class="px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-xs focus:outline-none">
-                    </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Social Media Accounts (List up to 20+, one account name per line)</label>
+                    <textarea id="worker-accounts-list" rows="6" required placeholder="Kasun Account 01&#10;Kasun Account 02&#10;Kasun Profile 03&#10;..." class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-mono focus:outline-none"></textarea>
+                    <p class="text-[11px] text-slate-400 mt-1">ඔබට මෙම Worker ට අයත් Accounts කොපමණ ප්‍රමාණයක් වුවද (20ක් හෝ වැඩි ගණනක්) මෙහි එකින් එක පේළියට ඇතුළත් කළ හැක.</p>
                 </div>
                 <div class="flex justify-end space-x-3 pt-3">
                     <button type="button" onclick="closeWorkerModal()" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-semibold">Cancel</button>
-                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2 rounded-xl text-sm font-semibold shadow-lg">Save Worker</button>
+                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2 rounded-xl text-sm font-semibold shadow-lg">Save Worker & Accounts</button>
                 </div>
             </form>
         </div>
@@ -349,33 +345,26 @@
 
     <!-- JavaScript Application Logic -->
     <script>
-        // Data Store Initialization with separated platform accounts
+        // Data Store Initialization with multi-account support (20+ accounts array)
         let workers = JSON.parse(localStorage.getItem('kwin_workers')) || [
-            { id: 1, name: 'Kasun', whatsapp: '94771234567', accounts: { fb: 'Kasun FB', insta: 'kasun_ig', tiktok: 'kasuntk', yt: 'KasunYT' } },
-            { id: 2, name: 'Nimal', whatsapp: '94772345678', accounts: { fb: 'Nimal FB', insta: 'nimal_ig', tiktok: '', yt: '' } },
-            { id: 3, name: 'Supun', whatsapp: '94773456789', accounts: { fb: 'Supun FB', insta: '', tiktok: 'supuntk', yt: '' } },
-            { id: 4, name: 'Amila', whatsapp: '94774567890', accounts: { fb: '', insta: 'amila_ig', tiktok: '', yt: 'AmilaOfficial' } }
-        ];
-
-        let jobs = JSON.parse(localStorage.getItem('kwin_jobs')) || [
-            {
-                id: 1,
-                platform: 'Facebook',
-                name: 'Brand Promo Video Launch',
-                link: 'https://facebook.com/share/p/12345',
-                date: '2026-07-31',
-                time: '20:30',
-                gap: '10 mins',
-                assignments: [
-                    { workerId: 1, workerName: 'Kasun', whatsapp: '94771234567', accountUsed: 'Kasun FB', comment: 'Nice ❤️', status: 'Completed' },
-                    { workerId: 2, workerName: 'Nimal', whatsapp: '94772345678', accountUsed: 'Nimal FB', comment: 'Excellent', status: 'Pending' },
-                    { workerId: 3, workerName: 'Supun', whatsapp: '94773456789', accountUsed: 'Supun FB', comment: 'Super', status: 'Pending' }
-                ]
+            { 
+                id: 1, 
+                name: 'Kasun', 
+                whatsapp: '94771234567', 
+                accounts: ['Kasun Acc 01', 'Kasun Acc 02', 'Kasun Acc 03', 'Kasun Acc 04', 'Kasun Acc 05'] 
+            },
+            { 
+                id: 2, 
+                name: 'Nimal', 
+                whatsapp: '94772345678', 
+                accounts: ['Nimal Official', 'Nimal Backup 1', 'Nimal Backup 2'] 
             }
         ];
 
+        let jobs = JSON.parse(localStorage.getItem('kwin_jobs')) || [];
+
         let activeWhatsAppPayload = null;
-        let currentSendMode = 'personal'; // 'personal' or 'group'
+        let currentSendMode = 'personal';
 
         window.onload = function() {
             renderDashboard();
@@ -387,7 +376,7 @@
         function setupDefaultDate() {
             const today = new Date().toISOString().split('T')[0];
             document.getElementById('job-date').value = today;
-            document.getElementById('job-start-time').value = "20:30";
+            document.getElementById('job-start-time').value = "10:00";
         }
 
         function persistData() {
@@ -408,7 +397,7 @@
             document.getElementById(`nav-${tabId}`).classList.add('bg-indigo-600', 'text-white', 'shadow-md', 'shadow-indigo-500/20');
             document.getElementById(`nav-${tabId}`).classList.remove('text-slate-600', 'dark:text-slate-400');
             
-            const titles = { dashboard: 'Dashboard Overview', jobs: 'Job Management', workers: 'Worker Directory' };
+            const titles = { dashboard: 'Dashboard Overview', jobs: 'Job Management', workers: 'Worker Directory & Accounts' };
             document.getElementById('page-title').innerText = titles[tabId];
         }
 
@@ -451,6 +440,15 @@
             document.getElementById('progress-bar-fill').style.width = percent + '%';
         }
 
+        // Helper to add minutes to time string (HH:MM)
+        function addMinutesToTime(timeStr, minutesToAdd) {
+            let [hours, minutes] = timeStr.split(':').map(Number);
+            let date = new Date();
+            date.setHours(hours, minutes, 0);
+            date.setMinutes(date.getMinutes() + minutesToAdd);
+            return date.toTimeString().slice(0, 5);
+        }
+
         function renderDashboardJobs() {
             const tbody = document.getElementById('jobs-table-body');
             const searchTerm = document.getElementById('search-job') ? document.getElementById('search-job').value.toLowerCase() : '';
@@ -459,7 +457,7 @@
             const filteredJobs = jobs.filter(j => j.name.toLowerCase().includes(searchTerm) || j.platform.toLowerCase().includes(searchTerm));
 
             if (filteredJobs.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400">No jobs found. Create your first campaign!</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400">No scheduled campaigns found. Create your first job!</td></tr>`;
                 return;
             }
 
@@ -481,12 +479,12 @@
                             </div>
                         </td>
                         <td class="p-4 text-xs">
-                            <div class="font-medium">${job.date} | ${job.time}</div>
-                            <div class="text-indigo-500 font-semibold">Gap: ${job.gap}</div>
+                            <div class="font-bold text-indigo-600 dark:text-indigo-400"><i class="fa-regular fa-clock mr-1"></i>${assign.scheduledTime}</div>
+                            <div class="text-slate-400">${job.date}</div>
                         </td>
                         <td class="p-4">
-                            <div class="font-bold text-indigo-600 dark:text-indigo-400">${assign.workerName}</div>
-                            <div class="text-xs text-slate-400">Acc: <span class="font-mono text-slate-500 dark:text-slate-300">${assign.accountUsed || 'General'}</span></div>
+                            <div class="font-bold">${assign.workerName}</div>
+                            <div class="text-xs text-indigo-500 font-mono">Acc: ${assign.accountUsed}</div>
                         </td>
                         <td class="p-4">
                             <div class="text-xs font-medium text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-900 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 inline-block">"${assign.comment}"</div>
@@ -518,7 +516,7 @@
                 const card = document.createElement('div');
                 card.className = 'glass-card p-5 rounded-2xl border shadow-sm space-y-3 flex flex-col justify-between';
                 
-                let workersListHtml = job.assignments.map(a => `<div class="text-xs flex justify-between py-1 border-b border-slate-200/50 dark:border-slate-800/50"><span><strong class="text-indigo-500">${a.workerName}</strong> (${a.accountUsed}): "${a.comment}"</span><span class="${a.status === 'Completed' ? 'text-emerald-500' : 'text-amber-500'} font-bold">${a.status}</span></div>`).join('');
+                let workersListHtml = job.assignments.map(a => `<div class="text-xs flex justify-between py-1 border-b border-slate-200/50 dark:border-slate-800/50"><span><strong class="text-indigo-500">[${a.scheduledTime}]</strong> <strong>${a.workerName}</strong> (${a.accountUsed}): "${a.comment}"</span><span class="${a.status === 'Completed' ? 'text-emerald-500' : 'text-amber-500'} font-bold">${a.status}</span></div>`).join('');
 
                 card.innerHTML = `
                     <div>
@@ -528,9 +526,9 @@
                         </div>
                         <h4 class="font-bold text-base mb-1">${job.name}</h4>
                         <a href="${job.link}" target="_blank" class="text-xs text-blue-500 hover:underline truncate block mb-3"><i class="fa-solid fa-link mr-1"></i>${job.link}</a>
-                        <div class="text-xs text-slate-400 mb-3"><i class="fa-solid fa-clock mr-1"></i> ${job.date} at ${job.time} (Gap: ${job.gap})</div>
-                        <div class="space-y-1 bg-slate-50 dark:bg-slate-900/40 p-3 rounded-xl max-h-40 overflow-y-auto">
-                            <p class="text-xs font-bold uppercase text-slate-400 mb-1">Assignments (${job.assignments.length})</p>
+                        <div class="text-xs text-slate-400 mb-3"><i class="fa-solid fa-clock mr-1"></i> Start: ${job.date} at ${job.time} (Gap: ${job.gap} mins)</div>
+                        <div class="space-y-1 bg-slate-50 dark:bg-slate-900/40 p-3 rounded-xl max-h-44 overflow-y-auto">
+                            <p class="text-xs font-bold uppercase text-slate-400 mb-1">Scheduled Queue (${job.assignments.length})</p>
                             ${workersListHtml}
                         </div>
                     </div>
@@ -556,11 +554,10 @@
                 card.className = 'glass-card p-5 rounded-2xl border shadow-sm space-y-3';
                 
                 let accountsTags = '';
-                if(w.accounts) {
-                    if(w.accounts.fb) accountsTags += `<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-500/10 text-blue-500">FB: ${w.accounts.fb}</span>`;
-                    if(w.accounts.insta) accountsTags += `<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-pink-500/10 text-pink-500">Insta: ${w.accounts.insta}</span>`;
-                    if(w.accounts.tiktok) accountsTags += `<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-500/10 text-slate-400">TikTok: ${w.accounts.tiktok}</span>`;
-                    if(w.accounts.yt) accountsTags += `<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-rose-500/10 text-rose-500">YT: ${w.accounts.yt}</span>`;
+                if(w.accounts && w.accounts.length > 0) {
+                    w.accounts.forEach(acc => {
+                        accountsTags += `<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-indigo-500/10 text-indigo-500">${acc}</span>`;
+                    });
                 }
 
                 card.innerHTML = `
@@ -576,8 +573,11 @@
                         </div>
                         <button onclick="deleteWorker(${w.id})" class="text-rose-500 hover:text-rose-700 p-2"><i class="fa-solid fa-trash"></i></button>
                     </div>
-                    <div class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-200 dark:border-slate-800">
-                        ${accountsTags || '<span class="text-xs text-slate-400 italic">No social accounts added</span>'}
+                    <div>
+                        <p class="text-[11px] font-bold text-slate-400 uppercase mb-1">Registered Accounts (${w.accounts ? w.accounts.length : 0})</p>
+                        <div class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto p-1 bg-slate-50 dark:bg-slate-900/40 rounded-xl">
+                            ${accountsTags || '<span class="text-xs text-slate-400 italic">No accounts added</span>'}
+                        </div>
                     </div>
                 `;
                 grid.appendChild(card);
@@ -590,10 +590,11 @@
         function closeWorkerModal() { document.getElementById('worker-modal').classList.add('hidden'); }
         function closeWhatsAppModal() { document.getElementById('whatsapp-modal').classList.add('hidden'); }
 
+        // Save Job and Automate Time Gaps & Account Rotation
         function saveJob(e) {
             e.preventDefault();
             if (workers.length === 0) {
-                alert('Please add at least one worker before creating a job!');
+                alert('Please add at least one worker with accounts first!');
                 return;
             }
 
@@ -601,13 +602,13 @@
             const name = document.getElementById('job-name').value;
             const link = document.getElementById('job-link').value;
             const date = document.getElementById('job-date').value;
-            const time = document.getElementById('job-start-time').value;
-            const gap = document.getElementById('job-time-gap').value;
+            const startTime = document.getElementById('job-start-time').value;
+            const timeGapMins = parseInt(document.getElementById('job-time-gap').value) || 15;
             const commentsRaw = document.getElementById('job-comments').value;
 
             let commentsArr = commentsRaw.split('\n').map(c => c.trim()).filter(c => c.length > 0);
             if (commentsArr.length === 0) {
-                alert('Please provide at least one comment!');
+                alert('Please provide at least one comment or react!');
                 return;
             }
 
@@ -615,24 +616,28 @@
             commentsArr.sort(() => Math.random() - 0.5);
 
             let assignments = [];
+            let currentTimeCursor = startTime;
+
             for (let i = 0; i < commentsArr.length; i++) {
+                // Pick worker sequentially
                 const worker = workers[i % workers.length];
                 
-                // Pick appropriate account based on job platform
-                let accountUsed = worker.name + ' Account';
-                if(worker.accounts) {
-                    if(platform === 'Facebook' && worker.accounts.fb) accountUsed = worker.accounts.fb;
-                    else if(platform === 'Instagram' && worker.accounts.insta) accountUsed = worker.accounts.insta;
-                    else if(platform === 'TikTok' && worker.accounts.tiktok) accountUsed = worker.accounts.tiktok;
-                    else if(platform === 'YouTube' && worker.accounts.yt) accountUsed = worker.accounts.yt;
+                // Pick random account from worker's accounts pool (supports 20+ accounts)
+                let workerAccounts = worker.accounts && worker.accounts.length > 0 ? worker.accounts : [worker.name + ' Main'];
+                let chosenAccount = workerAccounts[i % workerAccounts.length];
+
+                // Calculate scheduled time with time gap
+                if (i > 0) {
+                    currentTimeCursor = addMinutesToTime(currentTimeCursor, timeGapMins);
                 }
 
                 assignments.push({
                     workerId: worker.id,
                     workerName: worker.name,
                     whatsapp: worker.whatsapp,
-                    accountUsed: accountUsed,
+                    accountUsed: chosenAccount,
                     comment: commentsArr[i],
+                    scheduledTime: currentTimeCursor,
                     status: 'Pending'
                 });
             }
@@ -643,8 +648,8 @@
                 name,
                 link,
                 date,
-                time,
-                gap,
+                time: startTime,
+                gap: timeGapMins,
                 assignments
             };
 
@@ -655,20 +660,25 @@
             setupDefaultDate();
         }
 
+        // Save Worker with 20+ accounts list
         function saveWorker(e) {
             e.preventDefault();
             const name = document.getElementById('worker-name').value;
             const whatsapp = document.getElementById('worker-whatsapp').value;
-            const fb = document.getElementById('acc-fb').value;
-            const insta = document.getElementById('acc-insta').value;
-            const tiktok = document.getElementById('acc-tiktok').value;
-            const yt = document.getElementById('acc-yt').value;
+            const accountsRaw = document.getElementById('worker-accounts-list').value;
+
+            let accountsArr = accountsRaw.split('\n').map(a => a.trim()).filter(a => a.length > 0);
+
+            if (accountsArr.length === 0) {
+                alert('Please enter at least one account!');
+                return;
+            }
 
             const newWorker = {
                 id: Date.now(),
                 name,
                 whatsapp,
-                accounts: { fb, insta, tiktok, yt }
+                accounts: accountsArr
             };
 
             workers.push(newWorker);
@@ -713,21 +723,18 @@
         function openWhatsAppPreview(job, assign) {
             activeWhatsAppPayload = { job, assign };
             const message = `━━━━━━━━━━━━━━━━━━
-📢 NEW ${job.platform.toUpperCase()} JOB
+📢 NEW ${job.platform.toUpperCase()} TASK
 
-👤 Name :
+👤 Worker Name :
 ${assign.workerName}
 
-📱 Account :
+📱 Account to Use :
 ${assign.accountUsed}
 
-📅 Date :
-${job.date}
+📅 Date & Time :
+${job.date} at ${assign.scheduledTime}
 
-⏰ Time :
-${job.time} (Gap: ${job.gap})
-
-💬 Comment :
+💬 Action (Comment / React) :
 ${assign.comment}
 
 🔗 Link :
@@ -748,10 +755,8 @@ K-WIN SOCIAL MEDIA
 
             let whatsappUrl = '';
             if (currentSendMode === 'personal') {
-                // Direct to Worker's WhatsApp number
                 whatsappUrl = `https://wa.me/${assign.whatsapp}?text=${encodedMessage}`;
             } else {
-                // Direct send text template for WhatsApp group broadcast
                 whatsappUrl = `https://wa.me/?text=${encodedMessage}`;
             }
 
@@ -767,11 +772,10 @@ K-WIN SOCIAL MEDIA
                         Platform: job.platform,
                         JobName: job.name,
                         Date: job.date,
-                        Time: job.time,
-                        TimeGap: job.gap,
+                        ScheduledTime: a.scheduledTime,
                         Worker: a.workerName,
-                        Account: a.accountUsed,
-                        Comment: a.comment,
+                        AccountUsed: a.accountUsed,
+                        CommentOrReact: a.comment,
                         Status: a.status,
                         Link: job.link
                     });
@@ -780,27 +784,27 @@ K-WIN SOCIAL MEDIA
 
             const worksheet = XLSX.utils.json_to_sheet(dataExport);
             const workbook = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(workbook, worksheet, "Jobs Report");
-            XLSX.writeFile(workbook, "Social_Media_Jobs_Report.xlsx");
+            XLSX.utils.book_append_sheet(workbook, worksheet, "Scheduled Jobs");
+            XLSX.writeFile(workbook, "Social_Media_Scheduled_Jobs.xlsx");
         }
 
         function exportToPDF() {
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF();
-            doc.text("K-WIN Social Media Job Manager - Report", 14, 20);
+            doc.text("K-WIN Social Media Job Manager - Scheduled Report", 14, 20);
             
             let y = 30;
             jobs.forEach((job, i) => {
-                doc.text(`${i+1}. [${job.platform}] ${job.name} (${job.date} - ${job.time})`, 14, y);
+                doc.text(`${i+1}. [${job.platform}] ${job.name} (${job.date})`, 14, y);
                 y += 10;
                 job.assignments.forEach(a => {
-                    doc.text(`   - ${a.workerName} (${a.accountUsed}): "${a.comment}" [${a.status}]`, 14, y);
+                    doc.text(`   - [${a.scheduledTime}] ${a.workerName} (${a.accountUsed}): "${a.comment}" [${a.status}]`, 14, y);
                     y += 7;
                     if (y > 280) { doc.addPage(); y = 20; }
                 });
                 y += 5;
             });
-            doc.save("Social_Media_Jobs_Report.pdf");
+            doc.save("Social_Media_Scheduled_Jobs.pdf");
         }
 
         function clearAllData() {
